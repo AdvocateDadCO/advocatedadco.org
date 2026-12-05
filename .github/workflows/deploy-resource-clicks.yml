@@ -46,4 +46,4 @@ jobs:
         run: node "$RUNNER_TEMP/click-tools/node_modules/wrangler/bin/wrangler.js" deploy --config .github/analytics/wrangler.jsonc
       - name: Verify storage binding is ready
         run: |
-          node --input-type=module -e "const r=await fetch('https://advocatedad-resource-clicks.trebor681.workers.dev/health'); const b=await r.json(); if(!r.ok||b.ready!==true) throw Error('Counter is not ready'); console.log('Counter ready; no click was recorded by this health check.');"
+          node --input-type=module -e "const r=await fetch('https://clicks.advocatedadco.org/health'); const b=await r.json(); if(!r.ok||b.ready!==true) throw Error('Counter is not ready'); console.log('Counter ready; no click was recorded by this health check.');"
