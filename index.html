@@ -68,10 +68,10 @@
 .home-updates { background: var(--white); }
 .home-update-list { border-top: 1px solid var(--line); }
 .home-update-list li { padding: .85rem 0; border-bottom: 1px solid var(--line); }
-.home-update-list time { display: block; color: var(--muted); font-size: .9rem; }
+.home-update-list time { display: inline; color: var(--muted); font-size: .9rem; }
 .home-flow a { text-underline-offset: .2em; }
 .home-more-links { display: flex; flex-wrap: wrap; gap: .3rem 1.5rem; }
-.home-more-links a, .home-update-list a { display: inline-flex; align-items: center; min-height: 44px; }
+.home-more-links a, .home-update-list a { display: flex; align-items: center; min-height: 44px; }
 .home-flow .home-quote { margin: 0; padding-left: 1rem; border-left: 4px solid var(--red); max-width: 60ch; }
 .home-flow .home-quote p { margin: 0 0 .35rem; }
 .home-flow.home-support {
@@ -84,6 +84,17 @@
 .home-support .status { margin: .5rem 0 0; }
 @media (max-width: 760px) {
   .home-path-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+.home-update-shortcut { display:inline-flex; align-items:center; gap:.5rem; min-height:44px; margin:0 0 .5rem; color:#ffcf69; font:700 1.1rem/1.4 "Libre Franklin",sans-serif; text-decoration:underline; text-underline-offset:.24em; }
+.hero .home-update-shortcut:hover,.hero .home-update-shortcut:focus-visible {color:#fff}
+.hero .home-update-shortcut:focus-visible {outline:3px solid #ffcf69;outline-offset:4px}
+#recent-updates { scroll-margin-top:9rem; }
+@media (max-width:760px){
+ .hero .hero-stage .hero-copy h1 {font-size:clamp(2.45rem,10.6vw,3.5rem);line-height:1.05;}
+ .hero .hero-copy .lead {font-size:1.125rem;line-height:1.5;}
+ .hero .hero-copy .eyebrow {display:none;}
+ .hero .home-update-shortcut {font-size:1rem}
 }
 </style>
 <link rel="stylesheet" href="onh.css">
@@ -179,6 +190,7 @@
       <div class="hero-stage">
         <div class="hero-copy">
           <p class="eyebrow">From Western Colorado to the national table</p>
+          <a href="#recent-updates" class="home-update-shortcut">Latest articles and videos <span aria-hidden="true">↓</span></a>
           <h1 id="hero-title">Lived experience.<br><em>Lasting change.</em></h1>
           <p class="lead">Rob and Isabelle Harris bring lived experience with blindness, special education, rural access, and transition to advocacy for accountable education policy.</p>
           <div class="hero-actions">
@@ -227,6 +239,24 @@
       </ul>
     </section>
 
+    <section class="home-flow home-updates" id="recent-updates" tabindex="-1" aria-labelledby="recent-updates-title">
+      <h2 id="recent-updates-title">Latest articles and videos</h2>
+      <ul class="home-update-list">
+        <li><time datetime="2026-12-14">December 14, 2026</time><span style="font-size:1rem"> · Educational Corner</span><a href="/educational-corner/who-gets-to-do-the-science/">Who Gets to Do the Science?</a></li>
+        <li><time datetime="2026-12-14">December 14, 2026</time><span style="font-size:1rem"> · Access Briefings</span><a href="/access-briefings/#tvi">Who Teaches Access?</a></li>
+        <li><time datetime="2026-12-13">December 13, 2026</time><a href="/after-endrew-let-the-kid-keep-the-recipe-12132026">After Endrew, let the kid keep the recipe</a></li>
+        <li><time datetime="2026-12-10">December 10, 2026</time><a href="/after-endrew-parents-still-fighting-12102026">After Endrew: Parents Are Still Fighting for an Education That Delivers</a></li>
+        <li><time datetime="2026-12-09">December 9, 2026</time><a href="/the-commission-adjourned-the-care-didnt-12092026">The Commission Adjourned. The Care Didn’t.</a></li>
+        <li><time datetime="2026-12-07">December 7, 2026</time><span style="font-size:1rem"> · Rob’s Corner</span><a href="/robs-corner/">The Clock-In Rule Comes Home</a></li>
+      </ul>
+      <ul class="home-more-links" aria-label="Browse by collection">
+        <li><a href="/blog">All articles</a></li>
+        <li><a href="/access-briefings/">Access Briefings</a></li>
+        <li><a href="/educational-corner/">Educational Corner</a></li>
+        <li id="medicaid-testimony"><a href="/rural-medicaid-accountability-testimony-2026-11-10">Rural Medicaid testimony</a></li>
+      </ul>
+    </section>
+
     <section class="home-featured-story" id="latest-update" aria-labelledby="latest-update-title">
       <div class="home-featured-story-inner">
         <p class="kicker">Current priority · Assistive technology and transition</p>
@@ -237,18 +267,7 @@
       </div>
     </section>
 
-    <section class="home-flow home-updates" aria-labelledby="recent-updates-title">
-      <h2 id="recent-updates-title">Recent updates</h2>
-      <ul class="home-update-list">
-        <li><time datetime="2026-12-09">December 9, 2026</time><a href="/the-commission-adjourned-the-care-didnt-12092026">The Commission Adjourned. The Care Didn’t.</a></li>
-        <li><time datetime="2026-11-22">November 22, 2026</time><a href="/support-the-parents-this-holiday-season">This Holiday Season, Support the Parents, Too</a></li>
-        <li id="medicaid-testimony"><time datetime="2026-11-10">November 10, 2026</time><a href="/rural-medicaid-accountability-testimony-2026-11-10">Authorized hours don’t provide care. People do.</a></li>
-        <li><time datetime="2026-10-29">October 29, 2026</time><a href="/medicaid-medically-frail-ruling-2026-10-29">A barrier removed. The work ahead remains.</a></li>
-      </ul>
-      <p><a href="/blog">Browse all updates</a></p>
-    </section>
-
-    <section class="home-flow" id="mission" aria-labelledby="mission-title">
+<section class="home-flow" id="mission" aria-labelledby="mission-title">
       <h2 id="mission-title">Lived experience behind the work</h2>
       <blockquote class="home-quote">
         <p>“Systems should work for people—not require people to become experts just to survive them.”</p>
