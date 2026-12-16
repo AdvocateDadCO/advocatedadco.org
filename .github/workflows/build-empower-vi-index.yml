@@ -1,0 +1,47 @@
+name: Build public EMPOWER VI search data
+on:
+  push:
+    branches: ['build/empower-vi-search-12162026']
+permissions:
+  contents: read
+jobs:
+  index:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '22'
+      - name: Build the index for the reviewed article
+        run: |
+          set -eu
+          npm install --prefix "$RUNNER_TEMP/tools" --no-save --package-lock=false pagefind@1.5.2
+          git add -- empower-vi-a-fathers-perspective-12162026.html index.html blog.html sitemap.xml
+          node .github/deploy/update-public-files.cjs --approve-additions
+          node .github/deploy/build-search.cjs . "$RUNNER_TEMP/generated" "$RUNNER_TEMP/tools" .github/deploy/release-policy.json
+          rsync -a --delete "$RUNNER_TEMP/generated/" pagefind/
+          git add -A -- pagefind
+          node .github/deploy/update-public-files.cjs --approve-additions
+          node .github/deploy/update-public-files.cjs --check
+          python - <<'PY'
+          import base64,hashlib,pathlib,subprocess
+          for name in subprocess.check_output(['git','diff','--cached','--name-only','--','pagefind'],text=True).splitlines():
+              assert name.startswith('pagefind/')
+              path=pathlib.Path(name)
+              if not path.exists():
+                  print('INDEX_REMOVE',name)
+                  continue
+              data=path.read_bytes()
+              print('INDEX_PUBLIC',name,hashlib.sha1(b'blob '+str(len(data)).encode()+b'\0'+data).hexdigest(),len(data))
+              for i in range(0,len(data),3000):
+                  print('INDEX_DATA',name,i,base64.b64encode(data[i:i+3000]).decode())
+          print('POLICY_DIGEST',subprocess.check_output(['git','hash-object','.github/deploy/release-policy.json'],text=True).strip())
+          PY
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: public-search
+          path: pagefind/
+          retention-days: 1
