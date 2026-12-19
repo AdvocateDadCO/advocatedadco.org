@@ -1,8 +1,8 @@
 # Resource click measurement
 
-The separate `advocatedad-resource-clicks` Worker accepts only reviewed resource IDs paired with one of seven public source pages: the homepage, From Access to Agency, the ECC transition guide, Resources, How Can I Help, the professional BLV guide, and Project INSPIRE. The website marks eligible links with stable IDs. Resource links remain ordinary links; measurement never delays or blocks navigation.
+The separate `advocatedad-resource-clicks` Worker accepts only reviewed resource IDs paired with one of eight public source pages, including Start Here, the homepage, From Access to Agency, the ECC transition guide, Resources, How Can I Help, the professional BLV guide, and Project INSPIRE. The website marks eligible links with stable IDs. Resource links remain ordinary links; measurement never delays or blocks navigation.
 
-`resource-catalog.json` maps IDs to the existing public link labels and destinations. The collector stores the known label, resource ID, source-page ID, resource type, test/live flag, and a count of one in the `advocatedad_resource_clicks` Analytics Engine dataset. Analytics Engine supplies the timestamp. No request URL, query string, referrer, user agent, IP address, cookies, user identifier, or form input is copied into that dataset. Cloudflare necessarily handles the network request as the hosting provider. Worker request logging is disabled in the configuration. This describes this counter, not Cloudflare's separate security/network processing.
+`resource-catalog.json` maps IDs to readable reporting labels and destinations. The collector stores the known label, resource ID, source-page ID, resource type, test/live flag, and a count of one in the `advocatedad_resource_clicks` Analytics Engine dataset. Analytics Engine supplies the timestamp. No request URL, query string, referrer, user agent, IP address, cookies, user identifier, or form input is copied into that dataset. Cloudflare necessarily handles the network request as the hosting provider. Worker request logging is disabled in the configuration. This describes this counter, not Cloudflare's separate security/network processing.
 
 The browser omits credentials and referrers. Global Privacy Control and Do Not Track disable measurement. The collector honors their request headers too. Cross-site origins, unlisted IDs/pages, arbitrary fields, oversized bodies, and unexpected methods are rejected. Origin checks limit browser misuse; this is a public measurement endpoint, not authenticated proof of human activity. Ad blockers, connectivity, disabled JavaScript, automation, and repeated actions affect counts. Counts show link selections, not distinct people, completed downloads, course enrollment, or service outcomes.
 
@@ -17,13 +17,18 @@ Initial live release: source commit `2757e1ac2886aac9f7bff6ad899aea53760a1b22`, 
 In the Cloudflare account, open Workers Analytics Engine / Analytics Explorer and select `advocatedad_resource_clicks`. Use the SQL below. Reports stay in the authenticated Cloudflare dashboard. Store monthly aggregate snapshots locally for comparison because Analytics Engine retains data for three months. Use sample weights in aggregates; if sampling occurs, values are estimates.
 
 ```sql
-SELECT blob2 AS resource, blob3 AS source_page, blob4 AS link_type,
+SELECT blob1 AS resource_id,
+       if(blob1 = 'r31bf12f92638', 'Colorado family questions',
+          if(blob1 = 'r1c4c7048c801', 'Everyday assistance for blind and low-vision people', blob2)) AS resource,
+       blob3 AS source_page, blob4 AS link_type,
        SUM(_sample_interval * double1) AS clicks
 FROM advocatedad_resource_clicks
 WHERE timestamp >= NOW() - INTERVAL '30' DAY AND blob5 = 'live'
-GROUP BY resource, source_page, link_type
+GROUP BY resource_id, resource, source_page, link_type
 ORDER BY clicks DESC
 ```
+
+The two guide labels are mapped by stable ID before grouping so historical rows and new clicks share a name. The query leaves stored events intact. Keep the ID in exports when comparing reporting periods.
 
 For a named calendar period, replace the relative-time condition with UTC start-inclusive/end-exclusive timestamps. Do not confuse these outbound, download, and guide-selection counts with social-platform link clicks or Cloudflare Web Analytics pageviews. Keep the denominator and reporting dates explicit in monthly recommendations.
 
@@ -31,7 +36,7 @@ For a named calendar period, replace the relative-time condition with UTC start-
 
 Run `node .github/analytics/click-tests.mjs`. `/health` reports storage-binding readiness without generating a click. For a real browser test, visit a supported page with `?resource_tracking_test=1`, activate a marked resource link, then query the same dataset with `blob5 = 'test'`. Test clicks are excluded from the live report. The query parameter is a public QA flag; no other query parameter is sent. The website does not expose a public report endpoint.
 
-When links change, update the catalog, allowed-page pairs, corresponding HTML attributes, and generated Worker constants together, then rerun tests. Current coverage is 79 distinct resource destinations on seven pages, including internal guide selections and downloads. Keep the production endpoint in `resource-clicks.js` aligned with the configured Worker name.
+When links change, update the catalog, allowed-page pairs, corresponding HTML attributes, and generated Worker constants together, then rerun tests. Current coverage is 80 distinct resource IDs on eight pages, including internal guide selections and downloads. Keep the production endpoint in `resource-clicks.js` aligned with the configured Worker name.
 
 ## November 16 campaign paths
 

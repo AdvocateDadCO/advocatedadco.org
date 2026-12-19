@@ -17,6 +17,16 @@ assert.equal((await worker.fetch(request({resource,page:'resources'}, {},'/event
 assert.equal((await worker.fetch(request({resource,page:'resources'}),{})).status,503);
 assert.equal((await worker.fetch(request({resource,page:'resources'},{'Content-Length':'999'}),env)).status,413);
 assert.equal((await worker.fetch(new Request('https://counter.example/event',{method:'OPTIONS',headers:{Origin:'https://advocatedadco.org'}}),env)).status,204);
+// Historical and current events should use the same two guide names in the report.
+const report=fs.readFileSync(new URL('./README.md',import.meta.url),'utf8');
+for(const [id,label] of [['r31bf12f92638','Colorado family questions'],['r1c4c7048c801','Everyday assistance for blind and low-vision people']]){
+ assert.equal(catalog[id].name,label);
+ assert.ok(report.includes("if(blob1 = '"+id+"', '"+label+"'"));
+ const sample=[];
+ const storage={CLICKS:{writeDataPoint:v=>sample.push(v)}};
+ assert.equal((await worker.fetch(request({resource:id,page:'resources',test:true}),storage)).status,204);
+ assert.deepEqual(sample,[{indexes:[id],blobs:[id,label,'resources',catalog[id].kind,'test'],doubles:[1]}]);
+}
 const source=fs.readFileSync(new URL('../../resource-clicks.js',import.meta.url),'utf8');
 function client({gpc=false,dnt='0',host='advocatedadco.org',search='',pathname='/resources',id=resource}={}){
  const handlers={},requests=[];let now=1000;
