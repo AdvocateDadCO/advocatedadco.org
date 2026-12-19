@@ -83,7 +83,7 @@ jobs:
                 if(u.origin!==root)return r.abort();
                 let p=u.pathname.slice(1);
                 if(!p||p.endsWith('/'))p+='index.html';
-                if(!fs.existsSync(p))p+='.html';
+                if(fs.existsSync(p+'.html'))p+='.html';
                 return fs.existsSync(p)&&fs.statSync(p).isFile()?r.fulfill({path:p}):r.abort();
               });
               t.setDefaultTimeout(7000);
