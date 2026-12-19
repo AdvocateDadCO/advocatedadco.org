@@ -1,23 +1,52 @@
-name: Request reviewed Pages verify-only for PR 81
+name: Read the Pages review and request the approved reporting update
 on:
   push:
     branches: [build/dc-report-review-12192026]
-permissions: {}
+permissions:
+  actions: read
 jobs:
-  request:
-    if: github.repository == 'AdvocateDadCO/advocatedadco.org' && github.run_attempt == 1
+  review:
+    if: github.run_attempt == 1 && github.repository == 'AdvocateDadCO/advocatedadco.org'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Retrieve the public change list for manual review
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          repo=AdvocateDadCO/advocatedadco.org
+          for n in $(seq 1 30); do
+            status=$(gh api repos/$repo/actions/runs/50531336128 --jq '.status')
+            if [ "$status" = completed ]; then break; fi
+            sleep 5
+          done
+          test "$(gh api repos/$repo/actions/runs/50531336128 --jq .conclusion)" = success
+          gh run download 50531336128 --repo "$repo" --name pages-release-evidence-50531336128-1 --dir review
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          p=json.loads(Path('review/review-plan.json').read_text())
+          assert p['target_commit']=='b94e116e3a039bcf2b3daa8ed6e5a7d99b69f6f7'
+          assert p['before_commit']=='a8b5cd033c876d2962444b197179ceb77c2a9888'
+          print('REVIEW_PLAN',json.dumps(p,separators=(',',':')))
+          PY
+
+  counter:
+    needs: review
+    if: github.run_attempt == 1 && github.repository == 'AdvocateDadCO/advocatedadco.org'
     runs-on: ubuntu-24.04
     timeout-minutes: 2
     permissions:
       actions: write
       contents: read
     steps:
-      - name: Request the existing manual workflow only for the approved main revision
+      - name: Request the existing reviewed counter release on the approved main revision
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           test "$(gh api repos/AdvocateDadCO/advocatedadco.org/commits/main --jq .sha)" = "b94e116e3a039bcf2b3daa8ed6e5a7d99b69f6f7"
-          gh api -X POST repos/AdvocateDadCO/advocatedadco.org/actions/workflows/deploy-pages.yml/dispatches --input - <<'INPUT'
-          {"ref":"main","inputs":{"operation":"verify-only","reviewed_plan_sha256":""}}
+          gh api -X POST repos/AdvocateDadCO/advocatedadco.org/actions/workflows/deploy-resource-clicks.yml/dispatches --input - <<'INPUT'
+          {"ref":"main","inputs":{"reviewed_commit":"b94e116e3a039bcf2b3daa8ed6e5a7d99b69f6f7"}}
           INPUT
