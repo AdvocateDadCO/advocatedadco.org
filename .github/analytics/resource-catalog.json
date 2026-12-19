@@ -51,8 +51,8 @@
       "kind": "outbound"
     },
     "r2735ca02512f": {
-      "name": "Learn about 4to24",
-      "url": "https://www.ntac.blind.msstate.edu/consumers/4-24-app",
+      "name": "About 4to24 and its account options",
+      "url": "https://4to24.org/pages/about/",
       "kind": "outbound"
     },
     "r8d00cbcf2ec7": {
@@ -61,13 +61,13 @@
       "kind": "outbound"
     },
     "r3a07ded2a889": {
-      "name": "Follow the current web-app installation guidance",
+      "name": "Optional home screen setup and activity reminders",
       "url": "https://4to24.org/info/webapp",
       "kind": "outbound"
     },
     "rf1b43346015c": {
-      "name": "review the separate professional-portal access process",
-      "url": "https://www.ntac.blind.msstate.edu/service-providers/resources/4to24-app-portal-for-professionals",
+      "name": "Mississippi State’s guide for families and providers",
+      "url": "https://www.ntac.blind.msstate.edu/families-individuals/4-24-app",
       "kind": "outbound"
     },
     "r08f9b1171fbd": {
