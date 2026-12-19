@@ -1,70 +1,23 @@
-name: Verify the December 19 search index
+name: Request reviewed Pages verify-only for PR 80
 on:
   push:
     branches: [build/policy-tvi-science-12192026]
-permissions:
-  contents: read
+permissions: {}
 jobs:
-  check:
+  request:
+    if: github.repository == 'AdvocateDadCO/advocatedadco.org' && github.run_attempt == 1
     runs-on: ubuntu-24.04
-    timeout-minutes: 8
+    timeout-minutes: 2
+    permissions:
+      actions: write
+      contents: read
     steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
-        with:
-          ref: 029ad001068e9a23c3d6affcba67db95edd217df
-          persist-credentials: false
-      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
-        with:
-          node-version: '22'
-      - name: Build and validate public search data
+      - name: Request the existing manual workflow only for the approved main revision
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          npm install --prefix "$RUNNER_TEMP/tools" --no-save --package-lock=false pagefind@1.5.2
-          python -m pip install pypdf==6.10.0
-          node .github/analytics/click-tests.mjs
-          node --check search.js
-          node .github/deploy/build-search.cjs "$PWD" "$RUNNER_TEMP/index" "$RUNNER_TEMP/tools" .github/deploy/release-policy.json
-          python - <<'PY'
-          import os,json,hashlib,zipfile,base64,subprocess
-          from pathlib import Path
-          root=Path(os.environ['RUNNER_TEMP'])
-          config=Path('.github/deploy/release-policy.json')
-          policy=json.loads(config.read_text())
-          files=policy['approved_public_files']
-          def blob(data):
-              return hashlib.sha1(b'blob '+str(len(data)).encode()+b'\0'+data).hexdigest()
-          def data(f):
-              return (root/'index'/f[9:] if f.startswith('pagefind/') else Path(f)).read_bytes()
-          old=dict(files)
-          for f in old:
-              if f.startswith('pagefind/'):
-                  del files[f]
-          for src in (root/'index').rglob('*'):
-              if src.is_file():
-                  f='pagefind/'+src.relative_to(root/'index').as_posix()
-                  files[f]=blob(data(f))
-          for f in ['policy-action.html','index.html','search.js']:
-              files[f]=blob(data(f))
-          assert all(f.startswith('pagefind/') for f in old.keys()-files.keys())
-          assert '4to24 web app' in Path('resources.html').read_text()
-          assert '/resources#4to24' in Path('blv-professional-access.html').read_text()
-          assert 'id="tvi"' in Path('access-briefings/index.html').read_text()
-          for anchor in ['try','meeting']:
-              assert 'id="'+anchor+'"' in Path('educational-corner/who-gets-to-do-the-science/index.html').read_text()
-          with zipfile.ZipFile(root/'site.zip','w') as z:
-              z.writestr('site/',b'')
-              for f,h in files.items():
-                  buf=data(f)
-                  assert blob(buf)==h,f
-                  z.writestr('site/'+f,buf)
-          config.write_text(json.dumps(policy,indent=2,ensure_ascii=False)+'\n')
-          subprocess.run(['python','.github/deploy/site-checks.py','--archive',str(root/'site.zip'),'--config',str(config),'--report',str(root/'check.json')],check=True)
-          print((root/'check.json').read_text()[:400])
-          for f,h in files.items():
-              if not f.startswith('pagefind/') or old.get(f)==h: continue
-              assert f.endswith(('.pf_fragment','.pf_meta','.pf_index','pagefind-entry.json'))
-              value=base64.b64encode(data(f)).decode()
-              for i in range(0,len(value),2000):
-                  print('PUBLIC_INDEX',f,h,i,value[i:i+2000])
-          print('RETIRED_INDEX',json.dumps(sorted(old.keys()-files.keys())))
-          PY
+          test "$(gh api repos/AdvocateDadCO/advocatedadco.org/commits/main --jq .sha)" = "a8b5cd033c876d2962444b197179ceb77c2a9888"
+          gh api -X POST repos/AdvocateDadCO/advocatedadco.org/actions/workflows/deploy-pages.yml/dispatches --input - <<'INPUT'
+          {"ref":"main","inputs":{"operation":"verify-only","reviewed_plan_sha256":""}}
+          INPUT
