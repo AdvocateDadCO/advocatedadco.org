@@ -9,7 +9,7 @@ jobs:
   confirm:
     if: github.run_attempt == 1
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 3
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
@@ -43,14 +43,14 @@ jobs:
       - name: Check family routes, keyboard search, both activities and 4to24 on production
         run: |
           set -euo pipefail
-          npm install --prefix "$RUNNER_TEMP/tools" --no-save --package-lock=false playwright@1.62.1
-          "$RUNNER_TEMP/tools/node_modules/.bin/playwright" install chromium
-          node - <<'JS'
+          timeout 40 npm install --no-audit --no-fund --fetch-retries=1 --fetch-timeout=15000 --prefix "$RUNNER_TEMP/tools" --no-save --package-lock=false playwright@1.62.1
+          google-chrome --version
+          timeout 112 node - <<'JS'
           const root=process.env.RUNNER_TEMP, {chromium}=require(root+'/tools/node_modules/playwright'),assert=require('node:assert/strict'),fs=require('fs');
           const receipt=require(root+'/evidence/production-receipt.json');
           const canonical='https://advocatedadco.org';
           (async()=>{
-            const b=await chromium.launch();
+            const b=await chromium.launch({channel:'chrome'});
             try{
               const t=await b.newPage({reducedMotion:'reduce'});
               t.setDefaultTimeout(12500);
@@ -118,9 +118,9 @@ jobs:
                 console.log('PRESERVED',width,'4to24 web app, four links');
               }
               await t.unrouteAll({behavior:'wait'});
-              for(let url of ['https://unbound.nfb.org/two-centuries-braille-advancement','https://unbound.nfb.org/about-us','https://hcpf.colorado.gov/evv']){
+              await Promise.all(['https://unbound.nfb.org/two-centuries-braille-advancement','https://unbound.nfb.org/about-us','https://hcpf.colorado.gov/evv'].map(async url=>{const t=await b.newPage();
                 try{let a=await t.goto(url,{waitUntil:'domcontentloaded',timeout:15000});console.log('EXTERNAL_PAGE',url,a.status(),(await t.title()).slice(0,100))}catch{console.log('EXTERNAL_UNCONFIRMED',url)}
-              }
+              }));
             }finally{await b.close()}
           })().catch(err=>{console.error(err.message.slice(0,320),err.stack.split('\n').filter(l=>l.includes('[stdin]')).slice(-1));process.exitCode=1});
           JS
