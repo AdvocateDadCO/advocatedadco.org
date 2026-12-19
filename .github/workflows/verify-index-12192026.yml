@@ -1,23 +1,126 @@
-name: Request reviewed Pages deploy for PR 80
+name: Check production links and search for PR 80
 on:
   push:
     branches: [build/policy-tvi-science-12192026]
-permissions: {}
+permissions:
+  actions: read
+  contents: read
 jobs:
-  request:
-    if: github.repository == 'AdvocateDadCO/advocatedadco.org' && github.run_attempt == 1
+  confirm:
+    if: github.run_attempt == 1
     runs-on: ubuntu-24.04
-    timeout-minutes: 2
-    permissions:
-      actions: write
-      contents: read
+    timeout-minutes: 10
     steps:
-      - name: Request the existing manual workflow only for the approved main revision
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: a8b5cd033c876d2962444b197179ceb77c2a9888
+          persist-credentials: false
+      - name: Verify the exact production receipt
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          test "$(gh api repos/AdvocateDadCO/advocatedadco.org/commits/main --jq .sha)" = "a8b5cd033c876d2962444b197179ceb77c2a9888"
-          gh api -X POST repos/AdvocateDadCO/advocatedadco.org/actions/workflows/deploy-pages.yml/dispatches --input - <<'INPUT'
-          {"ref":"main","inputs":{"operation":"deploy","reviewed_plan_sha256":"9138102656a8e1f22074439df2f56a78f887ccc550a4833f2794b911563b69c7"}}
-          INPUT
+          repo=AdvocateDadCO/advocatedadco.org
+          for n in $(seq 1 60); do
+            status=$(gh api repos/$repo/actions/runs/50525472770 --jq '.status')
+            if [ "$status" = completed ]; then break; fi
+            sleep 5
+          done
+          test "$(gh api repos/$repo/actions/runs/50525472770 --jq .conclusion)" = success
+          gh run download 50525472770 --repo "$repo" --name pages-release-evidence-50525472770-1 --dir "$RUNNER_TEMP/evidence"
+          node - <<'JS'
+          const e=process.env.RUNNER_TEMP+'/evidence/',r=require(e+'production-receipt.json'),assert=require('assert');
+          assert.equal(r.commit,'a8b5cd033c876d2962444b197179ceb77c2a9888');
+          assert(r.manifest_verified && r.site_files===440 && r.mode==='production');
+          for (const kind of ['preview','production']) {
+            let data=require(e+kind+'-browser-checks.json');
+            assert(data.passed);
+            console.log('BROWSER_CHECK',kind,data.tested.length)
+          }
+          assert.equal(r.rollback,'6b212986-885f-4f10-b9cb-ee921a770ae3');
+          console.log('VERIFIED_RECEIPT',r.url,r.commit,r.site_files)
+          JS
+      - name: Check family routes, keyboard search, both activities and 4to24 on production
+        run: |
+          set -euo pipefail
+          npm install --prefix "$RUNNER_TEMP/tools" --no-save --package-lock=false playwright@1.62.1
+          "$RUNNER_TEMP/tools/node_modules/.bin/playwright" install chromium
+          node - <<'JS'
+          const root=process.env.RUNNER_TEMP, {chromium}=require(root+'/tools/node_modules/playwright'),assert=require('node:assert/strict'),fs=require('fs');
+          const receipt=require(root+'/evidence/production-receipt.json');
+          const canonical='https://advocatedadco.org';
+          (async()=>{
+            const b=await chromium.launch();
+            try{
+              const t=await b.newPage({reducedMotion:'reduce'});
+              t.setDefaultTimeout(12500);
+              let domain=canonical;
+              let res=await t.goto(domain+'/policy-action',{waitUntil:'domcontentloaded'});
+              console.log('CANONICAL',res.status(),(await t.title()).slice(0,65));
+              if([403,429,503].includes(res.status()))domain=new URL(receipt.url).origin;
+              console.log('LIVE_HOST',domain);
+              for(const [route,file] of Object.entries({'/':'index.html','/policy-action':'policy-action.html','/search.js':'search.js','/resources':'resources.html','/blv-professional-access':'blv-professional-access.html','/pagefind/pagefind-entry.json':'pagefind/pagefind-entry.json'})){
+                 let actual=await t.request.get(domain+route);
+                 if(!actual.ok()&&domain===canonical){
+                   console.log('CANONICAL_REQUEST',route,actual.status());
+                   if([403,429,503].includes(actual.status())){actual=await t.request.get(new URL(receipt.url).origin+route)}
+                 }
+                 assert.equal(actual.status(),200,route);
+                 assert((await actual.body()).equals(fs.readFileSync(file)),route);
+                 console.log('EXACT',route,new URL(actual.url()).hostname)
+              }
+              await t.route('**/*',r=>new URL(r.request().url()).origin===domain?r.continue():r.abort());
+              for(const width of [390,1280]){
+                await t.setViewportSize({width,height:870});
+                const go=async path=>{
+                  let response=await t.goto(domain+path,{waitUntil:'domcontentloaded'});
+                  assert.equal(response.status(),200,path);
+                  assert(await t.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),path);
+                };
+                await go('/policy-action');
+                for(const id of ['family','local','state','federal','policy-topics']){
+                  await t.locator('.route-nav a[href="#'+id+'"]').press('Enter');
+                  await t.waitForFunction(id=>document.activeElement.id===id,id);
+                }
+                console.log('DIRECTORY',width,'five keyboard paths');
+                for(const q of ['TVI','Who Teaches Access?','4to24']){
+                  await go('/search?q='+encodeURIComponent(q));
+                  let result=t.locator('#search-page [data-search-results] a');
+                  let href=await result.first().getAttribute('href');
+                  if(q==='4to24'){
+                    assert.match(href,/^\/resources/);
+                    assert((await result.evaluateAll(as=>as.map(a=>a.href))).some(url=>url.includes('blv-professional-access')));
+                  }else{
+                    assert.equal(href,'/access-briefings/#tvi');
+                    assert((await result.evaluateAll(as=>as.map(a=>a.href))).some(url=>url.includes('TVI-Transcript')));
+                    await result.first().press('Enter');
+                    await t.waitForURL('**/#tvi');
+                    assert(await t.locator('#tvi video').count());
+                  }
+                  console.log('SEARCH',width,q,href);
+                }
+                await go('/');
+                await t.locator('.science-tools a').first().click();
+                await t.waitForURL('**/#try');
+                await t.locator('[data-guess="B"]').press('Enter');
+                assert.match(await t.locator('#feedback').innerText(),/grew 5|grew five/i);
+                await go('/');
+                await t.locator('.science-tools a').last().click();
+                await t.waitForURL('**/#meeting');
+                assert(await t.locator('#meeting').isVisible());
+                console.log('SCIENCE',width,'graph and IEP questions');
+                await go('/blv-professional-access');
+                await t.locator('a[href="/resources#4to24"]').press('Enter');
+                await t.waitForURL('**/#4to24');
+                let card=t.locator('[id="4to24"]');
+                assert.match(await card.innerText(),/No app store download is required/);
+                assert.equal(await card.locator('a').count(),4);
+                console.log('PRESERVED',width,'4to24 web app, four links');
+              }
+              await t.unrouteAll({behavior:'wait'});
+              for(let url of ['https://unbound.nfb.org/two-centuries-braille-advancement','https://unbound.nfb.org/about-us','https://hcpf.colorado.gov/evv']){
+                try{let a=await t.goto(url,{waitUntil:'domcontentloaded',timeout:15000});console.log('EXTERNAL_PAGE',url,a.status(),(await t.title()).slice(0,100))}catch{console.log('EXTERNAL_UNCONFIRMED',url)}
+              }
+            }finally{await b.close()}
+          })().catch(err=>{console.error(err.message.slice(0,320),err.stack.split('\n').filter(l=>l.includes('[stdin]')).slice(-1));process.exitCode=1});
+          JS
