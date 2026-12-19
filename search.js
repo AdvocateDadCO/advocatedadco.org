@@ -9,7 +9,29 @@ const PAGEFIND_URL = new URL('/pagefind/pagefind.js', window.location.origin).hr
 
 let pagefindApi = null;
 let pagefindLoading = null;
-let debounceTimer = null;
+const pendingQueries = new WeakMap();
+
+// Direct links to episodes and activities within longer pages.
+function episodeMatch(q) {
+  const key = q.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  const science = '/educational-corner/who-gets-to-do-the-science/';
+  const result = (url, title, excerpt) => ({ url, meta: { title }, excerpt });
+  switch (key) {
+    case 'who teaches access':
+    case 'who teaches access tvi':
+    case 'tvi':
+      return result('/access-briefings/#tvi', 'Who Teaches Access?', 'Watch the TVI briefing or open the transcript.');
+    case 'try the graph':
+    case 'plant growth':
+      return result(science + '#try', 'Which plant grew more by Friday?', 'Compare two plants using the graph or data table.');
+    case 'educational corner':
+      return result('/educational-corner/', 'Educational Corner', 'Watch the series, try the graph or explore the history of blindness education.');
+    case 'who gets to do the science':
+      return result(science, 'Who Gets to Do the Science?', 'Watch the episode, read the transcript or try the activity.');
+    default:
+      return null;
+  }
+}
 
 function loadPagefind() {
   if (pagefindApi) return Promise.resolve(pagefindApi);
@@ -24,13 +46,6 @@ function loadPagefind() {
       throw err;
     });
   return pagefindLoading;
-}
-
-function debounce(fn, ms) {
-  return (...args) => {
-    clearTimeout(debounceTimer);
-    debounceTimer = setTimeout(() => fn(...args), ms);
-  };
 }
 
 function escapeHtml(str) {
@@ -99,20 +114,31 @@ function renderResults(listEl, statusEl, results, query) {
 }
 
 async function runSearch(query, listEl, statusEl) {
+  const token = {};
+  pendingQueries.set(listEl, token);
   const q = (query || '').trim();
   if (!q) {
     renderResults(listEl, statusEl, [], '');
     return;
   }
 
+  const match = episodeMatch(q);
   statusEl.textContent = 'Searching…';
   try {
     const pf = await loadPagefind();
     const search = await pf.search(q);
     const slice = (search.results || []).slice(0, MAX_RESULTS);
     const data = await Promise.all(slice.map((r) => r.data()));
-    renderResults(listEl, statusEl, data, q);
+    if (pendingQueries.get(listEl) !== token) return;
+    const results = match ? [match, ...data.filter(item => resultUrl(item).split('#')[0] !== match.url.split('#')[0])] : data;
+    renderResults(listEl, statusEl, results.slice(0, MAX_RESULTS), q);
   } catch (err) {
+    if (pendingQueries.get(listEl) !== token) return;
+    if (match) {
+      renderResults(listEl, statusEl, [match], q);
+      statusEl.textContent = 'Direct match available. Full search is temporarily unavailable.';
+      return;
+    }
     console.error('Pagefind search failed:', err);
     statusEl.textContent = 'Search is temporarily unavailable. Please try again later.';
     listEl.innerHTML = '';
@@ -123,7 +149,12 @@ function wireForm(form, listEl, statusEl) {
   const input = form.querySelector('input[type="search"], input[name="q"], .search-input');
   if (!input) return null;
 
-  const doSearch = debounce(() => runSearch(input.value, listEl, statusEl), DEBOUNCE_MS);
+  let debounceTimer;
+  function doSearch() {
+    pendingQueries.delete(listEl);
+    clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(() => runSearch(input.value, listEl, statusEl), DEBOUNCE_MS);
+  }
 
   input.addEventListener('input', doSearch);
   form.addEventListener('submit', (e) => {
@@ -239,6 +270,19 @@ function initDialog() {
     if (e.key === 'Escape' && !backdrop.hidden) {
       e.preventDefault();
       close();
+      return;
+    }
+
+    if (e.key === 'Tab' && !backdrop.hidden) {
+      const controls = backdrop.querySelectorAll('button, input, a[href]');
+      const first = controls[0], last = controls[controls.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
       return;
     }
 

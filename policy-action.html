@@ -6,11 +6,11 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1" name="viewport"/>
 <meta content="#071b33" name="theme-color"/>
-<meta content="Explore D.C. education advocacy, Colorado Medicaid testimony, and the accessible school materials policy brief." name="description"/>
+<meta content="Find help with a Colorado IEP or Medicaid decision, speak up at a local meeting, or contact state and federal officials." name="description"/>
 <link href="https://advocatedadco.org/policy-action" rel="canonical"/>
 <meta content="website" property="og:type"/>
 <meta content="Policy &amp; Action | AdvocateDadCO" property="og:title"/>
-<meta content="Explore D.C. education advocacy, Colorado Medicaid testimony, and the accessible school materials policy brief." property="og:description"/>
+<meta content="Find help with a Colorado IEP or Medicaid decision, speak up at a local meeting, or contact state and federal officials." property="og:description"/>
 <meta content="https://advocatedadco.org/policy-action" property="og:url"/>
 <meta content="https://advocatedadco.org/images/advocatedad-brand-social-20261109.png" property="og:image"/>
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="628"><meta property="og:image:type" content="image/png"><meta property="og:image:alt" content="Navy, cream, and gold AdvocateDadCO graphic with Colorado mountains and a winding path. Text reads: Lived experience. Lasting change. Access. Accountability. Participation. AdvocateDadCO.org.">
@@ -46,6 +46,25 @@
     min-height: 44px;
     margin-top: auto;
   }
+  .policy-hub-hero { padding-block:clamp(2rem,4vw,3.5rem); }
+  .route-nav { display:flex; flex-wrap:wrap; gap:.3rem 1.4rem; margin-top:1rem; }
+  .policy-hub-hero .route-nav a { display:flex; align-items:center; min-height:44px; color:#ffdc87; font-size:1.05rem; font-weight:700; text-decoration:underline; text-underline-offset:.25em; }
+  .route-nav a:focus-visible { outline:3px solid #ffdc87; outline-offset:4px; }
+  .directory { padding-block:clamp(2rem,4vw,3.5rem); }
+  .directory h2,.policy-hub-topics h2 { scroll-margin-top:9rem; }
+  .directory h2 { font-size:clamp(1.85rem,4vw,2.75rem); margin:0 0 .8rem; line-height:1.15; }
+  .directory .note { max-width:74ch; font-size:1.1rem; margin:0 0 1.5rem; }
+  .directory .routes { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr)); gap:1.6rem 2rem; }
+  .directory article { border-top:4px solid #c18a21; padding-top:1rem; }
+  .directory article h3 { margin:0 0 .5rem; font-size:1.35rem; line-height:1.25; color:#071b33; }
+  .directory article p { color:#19314a; margin:0 0 .5rem; line-height:1.6; font-size:1.05rem; }
+  .directory article a { display:flex; align-items:center; width:fit-content; min-height:44px; line-height:1.45; padding:.4rem 0; font-weight:700; font-size:1rem; text-decoration:underline; text-underline-offset:.2em; color:#124c78; }
+  .directory a:focus-visible { outline:3px solid #124c78; outline-offset:3px; }
+  .directory a:hover { color:#8a231b; }
+  .directory .example { margin:1.5rem 0 0; padding:1.2rem; border-left:5px solid #d59b2f; background:#071b33; color:#fff; font-size:1.1rem; line-height:1.6; }
+  .directory .example strong { color:#ffdc87; }
+  .directory.tinted { background:#fff8e8; }
+  @media (forced-colors:active) { .directory article { border-color:CanvasText; } }
 </style>
 <script>
   (() => {
@@ -93,10 +112,99 @@
     <div class="page-hero-inner">
       <h1>Policy &amp; Action</h1>
       <p>Read what’s being asked, see the public record, and find a concrete next step.</p>
+      <nav class="route-nav" aria-label="Policy and action topics">
+        <a href="#family">IEPs &amp; Medicaid</a>
+        <a href="#local">Local meetings</a>
+        <a href="#state">Colorado policy</a>
+        <a href="#federal">Federal contacts</a>
+        <a href="#policy-topics">Rob’s testimony &amp; guides</a>
+      </nav>
     </div>
   </header>
+  <section class="page-section white directory" aria-labelledby="family">
+    <h2 id="family" tabindex="-1">Help with an individual decision</h2>
+    <p class="note">If you have a written notice, check the deadline and how to respond first. Speaking at a public meeting does not take the place of filing an appeal or complaint. Keep personal records out of public comments.</p>
+    <div class="routes">
+      <article>
+        <h3>School access and IEPs</h3>
+        <p>If the class gets a graph on Monday and your child gets the tactile version on Friday, write down what instruction they missed. Ask the IEP team who will have the next graph ready when class starts.</p>
+        <a href="https://www.cde.state.co.us/schoolview/explore/welcome">Find your Colorado school or district</a>
+        <a href="https://ed.cde.state.co.us/spedlaw">Colorado Department of Education (CDE) dispute options</a>
+      </article>
+      <article>
+        <h3>Colorado Medicaid services</h3>
+        <p>Compare the hours approved on paper with the care you actually received. If hours changed, ask for the written decision and the calculation. If nobody could cover a shift, document the gap separately.</p>
+        <a href="https://www.healthfirstcolorado.gov/benefits-services/appeals/">Health First Colorado appeal instructions</a>
+        <a href="https://www.healthfirstcolorado.gov/how-can-we-help/">Contact Health First Colorado for member help</a>
+      </article>
+    </div>
+  </section>
+  <section class="page-section directory tinted" aria-labelledby="local">
+    <h2 id="local" tabindex="-1">School boards, counties, cities and towns</h2>
+    <p class="note">Find the agenda and the public comment instructions before you go. Ask the clerk or board office for an accessible copy or a way to participate remotely.</p>
+    <div class="routes">
+      <article>
+        <h3>School district</h3>
+        <p>For a districtwide shortage of Braille materials, ask the board who tracks late deliveries and when families will see the results.</p>
+        <a href="https://www.d51schools.org/board-of-education/meetings">Mesa County Valley District 51 board meetings</a>
+      </article>
+      <article>
+        <h3>County</h3>
+        <p>For county programs or budget decisions, find the commissioners’ agenda and identify the item you want to address.</p>
+        <a href="https://onbaseep22.mesacounty.us/OnBaseAgendaOnline">Mesa County commissioners’ agendas</a>
+        <a href="https://dola.colorado.gov/dlg_lgis_ui_pu/publicTerms.jsf">Look up a Colorado local government</a>
+      </article>
+      <article>
+        <h3>City or town</h3>
+        <p>For a blocked sidewalk or inaccessible crossing, give the location and ask who owns the repair. Request a work order number and a follow-up date.</p>
+        <a href="https://www.gjcity.org/1023/Public-Participation-for-Hybrid-Meetings">Speak at a Grand Junction City Council meeting</a>
+        <a href="https://www.townofeagle.org/80/Town-Council">Town of Eagle council and meeting contacts</a>
+      </article>
+    </div>
+    <p class="example"><strong>A question for the record</strong><br>“If this change saves the county money, who picks up the work, how many hours will it take, and when will you report back to families?”</p>
+  </section>
+  <section class="page-section white directory" aria-labelledby="state">
+    <h2 id="state" tabindex="-1">Colorado bills and Medicaid rules</h2>
+    <div class="routes">
+      <article>
+        <h3>A proposed Medicaid rule</h3>
+        <p>Check the Department of Health Care Policy &amp; Financing (HCPF) board materials for the rule number, meeting date and proposed wording. For home and community-based services (HCBS), ask how a cap would affect actual hours of care and how exceptions would work.</p>
+        <a href="https://hcpf.colorado.gov/medical-services-board">HCPF Medical Services Board agendas and rule materials</a>
+        <a href="/questions-colorado-medicaid-needs-to-answer">Questions to bring to a Medicaid meeting</a>
+      </article>
+      <article>
+        <h3>A bill at the State Capitol</h3>
+        <p>Use the bill number and committee name. Describe the effect on your family and ask for one specific change. Check the hearing details for the testimony deadline.</p>
+        <a href="https://leg.colorado.gov/find-my-legislator">Find your Colorado legislators</a>
+        <a href="https://sites.coleg.gov/public-testimony">Colorado General Assembly testimony options</a>
+      </article>
+    </div>
+  </section>
+  <section class="page-section directory tinted" aria-labelledby="federal">
+    <h2 id="federal" tabindex="-1">Federal agencies and Congress</h2>
+    <div class="routes">
+      <article>
+        <h3>U.S. Department of Education</h3>
+        <p>Use the special education contacts for questions about IDEA. For disability discrimination in education, review the Office for Civil Rights complaint process.</p>
+        <a href="https://sites.ed.gov/idea/contacts/">Find federal and state IDEA contacts</a>
+        <a href="https://www.ed.gov/laws-and-policy/civil-rights-laws/file-complaint">Education civil rights complaints</a>
+      </article>
+      <article>
+        <h3>Health and Human Services</h3>
+        <p>For discrimination in health or human services, check the U.S. Department of Health and Human Services (HHS) complaint process. For Medicaid case questions, find the state program.</p>
+        <a href="https://www.hhs.gov/civil-rights/filing-a-complaint/complaint-process/index.html">HHS civil rights complaints</a>
+        <a href="https://www.medicaid.gov/about-us/where-can-people-get-help-medicaid-chip">Find Medicaid and CHIP help by state</a>
+      </article>
+      <article>
+        <h3>Congress</h3>
+        <p>For federal funding or legislation, tell your representative and senators what is happening where you live and what you want them to do about it.</p>
+        <a href="https://www.usa.gov/elected-officials">Find your U.S. representative and senators</a>
+        <a href="/dc-mission">Read our two requests to Congress</a>
+      </article>
+    </div>
+  </section>
   <section class="page-section white policy-hub-topics" aria-labelledby="policy-topics">
-    <h2 id="policy-topics">Choose an issue</h2>
+    <h2 id="policy-topics" tabindex="-1">Rob’s testimony and guides</h2>
     <div class="contact-paths">
       <article>
         <h3>D.C. advocacy</h3>
