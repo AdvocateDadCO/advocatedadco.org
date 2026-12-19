@@ -111,10 +111,10 @@ jobs:
                 console.log('SCIENCE',width,'graph and IEP questions');
                 await go('/blv-professional-access');
                 await t.locator('a[href="/resources#4to24"]').press('Enter');
-                await t.waitForURL('**/#4to24');
+                await t.waitForURL(domain+'/resources#4to24');
                 let card=t.locator('[id="4to24"]');
                 assert.match(await card.innerText(),/No app store download is required/);
-                assert.equal(await card.locator('a').count(),4);
+                assert.deepEqual(await card.locator('a').evaluateAll(links=>links.map(a=>a.href)),['https://4to24.org/','https://4to24.org/pages/about/','https://4to24.org/info/webapp','https://www.ntac.blind.msstate.edu/families-individuals/4-24-app']);
                 console.log('PRESERVED',width,'4to24 web app, four links');
               }
               await t.unrouteAll({behavior:'wait'});
